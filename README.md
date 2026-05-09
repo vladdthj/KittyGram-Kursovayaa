@@ -1,7 +1,6 @@
 # Kittygram Recommendations API
 
-Учебный backend Kittygram на Django REST Framework с пользовательским сценарием «Рекомендации котов».
-
+курсовой проект Толкачев Владислав
 ## Возможности
 
 - CRUD для котов.
