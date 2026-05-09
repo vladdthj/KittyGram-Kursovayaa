@@ -1,0 +1,131 @@
+{% extends "base/site.html" %}
+
+{% block title %}Единое управление · Kittygram{% endblock %}
+
+{% block content %}
+<section class="kg-page-head kg-page-head--actions">
+  <div>
+    <p class="kg-kicker">Единое окно админа</p>
+    <h1>Управление Kittygram</h1>
+    <p>Все главные действия администратора собраны здесь: данные, модерация, рекомендации и технические разделы.</p>
+  </div>
+  <div class="kg-actions kg-actions--compact">
+    <a class="kg-button kg-button--primary" href="{% url 'admin:index' %}">Полная админка</a>
+    <a class="kg-button" href="{% url 'swagger-ui' %}">API</a>
+  </div>
+</section>
+
+<section class="kg-stat-grid kg-stat-grid--admin">
+  <article><span>{{ stats.users }}</span><p>пользователей</p></article>
+  <article><span>{{ stats.cats }}</span><p>котов</p></article>
+  <article><span>{{ stats.tags }}</span><p>тегов</p></article>
+  <article><span>{{ stats.preferences }}</span><p>профилей</p></article>
+  <article><span>{{ stats.recommendations }}</span><p>рекомендаций</p></article>
+  <article><span>{{ stats.likes }}</span><p>лайков</p></article>
+</section>
+
+<section class="kg-admin-workbench">
+  <article class="kg-card">
+    <h2>Коты и теги</h2>
+    <p>Создание, правка карточек, тегов и быстрая проверка витрины.</p>
+    <div class="kg-action-list">
+      <a href="{% url 'admin:cats_cat_changelist' %}">Все коты</a>
+      <a href="{% url 'admin:cats_cat_add' %}">Добавить кота</a>
+      <a href="{% url 'admin:cats_tag_changelist' %}">Теги</a>
+      <a href="{% url 'cat-list' %}">Открыть витрину</a>
+    </div>
+  </article>
+
+  <article class="kg-card">
+    <h2>Пользователи</h2>
+    <p>Аккаунты, права доступа и пользовательские предпочтения.</p>
+    <div class="kg-action-list">
+      <a href="{% url 'admin:auth_user_changelist' %}">Пользователи</a>
+      <a href="{% url 'admin:auth_user_add' %}">Добавить пользователя</a>
+      <a href="{% url 'admin:recommendations_userpreference_changelist' %}">Предпочтения</a>
+      <a href="{% url 'dashboard' %}">Мой кабинет</a>
+    </div>
+  </article>
+
+  <article class="kg-card">
+    <h2>Рекомендации</h2>
+    <p>История, оценки пользователей и контроль качества выдачи.</p>
+    <div class="kg-action-list">
+      <a href="{% url 'admin:recommendations_recommendationlog_changelist' %}">История</a>
+      <a href="{% url 'admin:recommendations_recommendationfeedback_changelist' %}">Фидбек</a>
+      <a href="{% url 'recommendations-page' %}">Проверить подборку</a>
+      <a href="{% url 'recommendations-history-page' %}">Моя история</a>
+    </div>
+  </article>
+
+  <article class="kg-card">
+    <h2>Техника</h2>
+    <p>Документация, схема API и быстрые точки проверки проекта.</p>
+    <div class="kg-action-list">
+      <a href="{% url 'swagger-ui' %}">Swagger</a>
+      <a href="{% url 'redoc' %}">Redoc</a>
+      <a href="{% url 'schema' %}">OpenAPI schema</a>
+      <a href="{% url 'home' %}">Главная</a>
+    </div>
+  </article>
+</section>
+
+<section class="kg-admin-columns">
+  <article class="kg-card">
+    <h2>Новые коты</h2>
+    <div class="kg-table-list">
+      {% for cat in recent_cats %}
+        <a href="{% url 'admin:cats_cat_change' cat.pk %}">
+          <strong>{{ cat.name }}</strong>
+          <span>{{ cat.owner }} · {{ cat.age_months }} мес.</span>
+        </a>
+      {% empty %}
+        <p class="kg-empty">Котов пока нет.</p>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="kg-card">
+    <h2>Последние пользователи</h2>
+    <div class="kg-table-list">
+      {% for account in recent_users %}
+        <a href="{% url 'admin:auth_user_change' account.pk %}">
+          <strong>{{ account.username }}</strong>
+          <span>{% if account.is_staff %}staff{% else %}user{% endif %}</span>
+        </a>
+      {% empty %}
+        <p class="kg-empty">Пользователей пока нет.</p>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="kg-card">
+    <h2>Свежие рекомендации</h2>
+    <div class="kg-table-list">
+      {% for log in recent_logs %}
+        <a href="{% url 'admin:recommendations_recommendationlog_change' log.pk %}">
+          <strong>{{ log.cat.name }}</strong>
+          <span>{{ log.user }} · score {{ log.score }}</span>
+        </a>
+      {% empty %}
+        <p class="kg-empty">История пока пустая.</p>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="kg-card">
+    <h2>Фидбек</h2>
+    <div class="kg-table-list">
+      {% for item in recent_feedback %}
+        <a href="{% url 'admin:recommendations_recommendationfeedback_change' item.pk %}">
+          <strong>{{ item.get_feedback_type_display }}</strong>
+          <span>{{ item.user }} · {{ item.log.cat.name }}</span>
+        </a>
+      {% empty %}
+        <p class="kg-empty">Фидбека пока нет.</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}
+

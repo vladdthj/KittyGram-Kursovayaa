@@ -10,19 +10,18 @@
 
 {% block branding %}
 <div class="kg-brand">
-  <a href="{% url 'admin:index' %}" class="kg-brand__mark" aria-label="Kittygram admin home">K</a>
+  <a href="{% url 'admin-workspace' %}" class="kg-brand__mark" aria-label="Kittygram admin workspace">K</a>
   <div>
-    <h1 id="site-name"><a href="{% url 'admin:index' %}">Kittygram</a></h1>
-    <p class="kg-brand__subtitle">Сервер рекомендаций</p>
+    <h1 id="site-name"><a href="{% url 'admin-workspace' %}">Kittygram</a></h1>
+    <p class="kg-brand__subtitle">Единое окно управления</p>
   </div>
 </div>
 {% endblock %}
 
 {% block nav-global %}
 <nav class="kg-admin-links" aria-label="Project links">
-  <a href="{% url 'home' %}">Главная</a>
-  <a href="/api/docs/">Документация</a>
-  <a href="/api/redoc/">Справочник</a>
-  <a href="/api/recommendations/">Запросы API</a>
+  <a href="{% url 'admin-workspace' %}">Единое окно</a>
+  <a href="{% url 'home' %}">Сайт</a>
+  <a href="{% url 'swagger-ui' %}">API</a>
 </nav>
 {% endblock %}

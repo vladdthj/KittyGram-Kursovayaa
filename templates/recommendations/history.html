@@ -1,0 +1,14 @@
+{% extends "base/site.html" %}
+
+{% block title %}История рекомендаций · Kittygram{% endblock %}
+
+{% block content %}
+<section class="kg-page-head">
+  <p class="kg-kicker">История</p>
+  <h1>История рекомендаций</h1>
+  <p>Все подборки, которые уже были показаны твоему профилю.</p>
+</section>
+
+{% include "recommendations/_log_grid.html" with logs=logs empty_text="История пока пустая." %}
+{% endblock %}
+

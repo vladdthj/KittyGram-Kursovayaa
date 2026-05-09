@@ -1,0 +1,33 @@
+{% if cats %}
+  <div class="kg-cat-grid">
+    {% for cat in cats %}
+      <article class="kg-cat-card">
+        {% if cat.image %}
+          <img src="{{ cat.image.url }}" alt="{{ cat.name }}">
+        {% else %}
+          <div class="kg-cat-card__placeholder">K</div>
+        {% endif %}
+        <div class="kg-cat-card__body">
+          <h2>{{ cat.name }}</h2>
+          <p>{{ cat.breed|default:"Порода не указана" }} · {{ cat.age_months }} мес.</p>
+          <div class="kg-tags">
+            {% for tag in cat.tags.all %}
+              <span>{{ tag.name }}</span>
+            {% empty %}
+              <span>без тегов</span>
+            {% endfor %}
+          </div>
+          {% if user == cat.owner %}
+            <div class="kg-row-actions">
+              <a href="{% url 'cat-edit' cat.pk %}">Редактировать</a>
+              <a href="{% url 'cat-delete' cat.pk %}">Удалить</a>
+            </div>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="kg-empty">{{ empty_text|default:"Пока ничего нет." }}</p>
+{% endif %}
+

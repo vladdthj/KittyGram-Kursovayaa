@@ -1,0 +1,28 @@
+{% extends "cats/list.html" %}
+
+{% block title %}Мои коты · Kittygram{% endblock %}
+
+{% block content %}
+<section class="kg-page-head kg-page-head--actions">
+  <div>
+    <p class="kg-kicker">Мои коты</p>
+    <h1>Моя карточная коллекция</h1>
+    <p>Добавляй и обновляй анкеты, которые потом попадут в рекомендации.</p>
+  </div>
+  <a class="kg-button kg-button--primary" href="{% url 'cat-create' %}">Добавить кота</a>
+</section>
+
+<form class="kg-filter" method="get">
+  <input type="search" name="q" value="{{ query }}" placeholder="Имя или порода">
+  <select name="tag">
+    <option value="">Любой тег</option>
+    {% for tag in tags %}
+      <option value="{{ tag.slug }}" {% if selected_tag == tag.slug %}selected{% endif %}>{{ tag.name }}</option>
+    {% endfor %}
+  </select>
+  <button class="kg-button" type="submit">Фильтр</button>
+</form>
+
+{% include "cats/_cat_grid.html" with cats=cats empty_text="Ты еще не добавил ни одного кота." %}
+{% endblock %}
+

@@ -1,0 +1,42 @@
+{% extends "base/site.html" %}
+
+{% block title %}Личный кабинет · Kittygram{% endblock %}
+
+{% block content %}
+<section class="kg-page-head">
+  <p class="kg-kicker">Личный кабинет</p>
+  <h1>Привет, {{ user.username }}</h1>
+  <p>Здесь собраны твои коты, предпочтения и последние рекомендации.</p>
+</section>
+
+<section class="kg-stat-grid">
+  <article><span>{{ my_cats_count }}</span><p>моих котов</p></article>
+  <article><span>{{ recommendations_count }}</span><p>рекомендаций</p></article>
+  <article><span>{{ liked_count }}</span><p>понравилось</p></article>
+</section>
+
+<section class="kg-two-col">
+  <article class="kg-card">
+    <h2>Предпочтения</h2>
+    <p>Профиль {% if preference.is_active %}активен{% else %}выключен{% endif %}</p>
+    <p>Возраст: {{ preference.min_age_months|default:"любой" }} - {{ preference.max_age_months|default:"любой" }} мес.</p>
+    <p>Порода: {{ preference.breed|default:"любая" }}</p>
+    <a class="kg-button kg-button--primary" href="{% url 'preferences' %}">Настроить</a>
+  </article>
+
+  <article class="kg-card">
+    <h2>Быстрые действия</h2>
+    <div class="kg-actions kg-actions--compact">
+      <a class="kg-button" href="{% url 'cat-create' %}">Добавить кота</a>
+      <a class="kg-button" href="{% url 'recommendations-page' %}">Получить рекомендации</a>
+      <a class="kg-button" href="{% url 'recommendations-history-page' %}">История</a>
+    </div>
+  </article>
+</section>
+
+<section class="kg-section">
+  <h2>Последние рекомендации</h2>
+  {% include "recommendations/_log_grid.html" with logs=recent_logs empty_text="История пока пустая." %}
+</section>
+{% endblock %}
+

@@ -1,0 +1,21 @@
+{% extends "base/site.html" %}
+
+{% block title %}Регистрация · Kittygram{% endblock %}
+
+{% block content %}
+<section class="kg-form-page">
+  <div class="kg-page-head">
+    <p class="kg-kicker">Обычный пользователь</p>
+    <h1>Создать аккаунт</h1>
+    <p>После регистрации ты попадешь в личный кабинет, сможешь настроить предпочтения и получать рекомендации.</p>
+  </div>
+  <form class="kg-form" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="kg-actions">
+      <button class="kg-button kg-button--primary" type="submit">Зарегистрироваться</button>
+      <a class="kg-button" href="{% url 'login' %}">Уже есть аккаунт</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

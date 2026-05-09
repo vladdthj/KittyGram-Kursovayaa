@@ -1,0 +1,22 @@
+{% extends "base/site.html" %}
+
+{% block title %}Предпочтения · Kittygram{% endblock %}
+
+{% block content %}
+<section class="kg-form-page">
+  <div class="kg-page-head">
+    <p class="kg-kicker">Настройка выдачи</p>
+    <h1>Мои предпочтения</h1>
+    <p>Чем точнее профиль, тем лучше совпадения и понятнее причины рекомендации.</p>
+  </div>
+  <form class="kg-form" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="kg-actions">
+      <button class="kg-button kg-button--primary" type="submit">Сохранить</button>
+      <a class="kg-button" href="{% url 'recommendations-page' %}">К рекомендациям</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
+

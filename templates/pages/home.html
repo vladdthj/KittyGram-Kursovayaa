@@ -1,62 +1,67 @@
+{% extends "base/site.html" %}
 {% load static %}
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Рекомендации Kittygram</title>
-    <link rel="stylesheet" href="{% static 'css/kittygram-theme.css' %}">
-  </head>
-  <body class="kg-home">
-    <main class="kg-shell">
-      <section class="kg-hero">
+
+{% block title %}Рекомендации Kittygram{% endblock %}
+
+{% block content %}
+    <div class="kg-home">
+      <div class="kg-shell">
+      <section class="kg-hero kg-hero--photo">
         <div class="kg-hero__content">
-          <p class="kg-kicker">Django REST Framework · Docker · API</p>
-          <h1>Рекомендации Kittygram</h1>
+          <p class="kg-kicker">Kittygram · умный подбор котов</p>
+          <h1>Найди кота, который подходит именно тебе</h1>
           <p class="kg-lead">
-            Серверная часть Kittygram для сценария «Рекомендации котов»: предпочтения пользователя,
-            персональная выдача, фидбек и история рекомендаций.
+            Смотри анкеты, выбирай характер, сохраняй предпочтения и получай персональные
+            рекомендации с понятными причинами совпадения.
           </p>
           <div class="kg-actions">
-            <a class="kg-button kg-button--primary" href="/api/docs/">Документация</a>
-            <a class="kg-button" href="/admin/">Админка</a>
-            <a class="kg-button" href="/api/recommendations/">Запросы API</a>
+            {% if user.is_authenticated and user.is_staff %}
+              <a class="kg-button kg-button--primary" href="{% url 'admin-workspace' %}">Открыть управление</a>
+              <a class="kg-button" href="{% url 'admin:index' %}">Полная админка</a>
+            {% elif user.is_authenticated %}
+              <a class="kg-button kg-button--primary" href="{% url 'dashboard' %}">Открыть кабинет</a>
+              <a class="kg-button" href="{% url 'recommendations-page' %}">Подобрать кота</a>
+            {% else %}
+              <a class="kg-button kg-button--primary" href="{% url 'login' %}">Войти</a>
+              <a class="kg-button" href="{% url 'signup' %}">Регистрация</a>
+              <a class="kg-button" href="{% url 'cat-list' %}">Смотреть котов</a>
+            {% endif %}
+            <a class="kg-button" href="{% url 'swagger-ui' %}">Документация</a>
           </div>
         </div>
-        <div class="kg-panel" aria-label="API summary">
-          <img
-            class="kg-panel__image"
-            src="/media/cats/ChatGPT_Image_1_%D1%84%D0%B5%D0%B2%D1%80._2026_%D0%B3._18_47_14.png"
-            alt="Кот из Kittygram"
-          >
-          <div class="kg-score">0.850</div>
-          <h2>Оценка рекомендации</h2>
-          <p>Совпали теги, возраст, пол и порода. Фидбек пользователя влияет на следующие выдачи.</p>
-          <dl class="kg-metrics">
-            <div><dt>Модели</dt><dd>4</dd></div>
-            <div><dt>Запросы</dt><dd>8+</dd></div>
-            <div><dt>Тесты</dt><dd>6</dd></div>
-          </dl>
-        </div>
+        <dl class="kg-hero-stats" aria-label="Статистика Kittygram">
+          <div><dt>Коты</dt><dd>{{ cats_count }}</dd></div>
+          <div><dt>Выдачи</dt><dd>{{ recommendations_count }}</dd></div>
+          <div><dt>Лайки</dt><dd>{{ likes_count }}</dd></div>
+        </dl>
       </section>
 
-      <section class="kg-grid" aria-label="Feature cards">
-        <article>
-          <span>01</span>
-          <h2>Предпочтения</h2>
-          <p>Пользователь задает теги, возраст, пол, породу и активность профиля.</p>
+      <section class="kg-home-showcase" aria-label="Подборка Kittygram">
+        <article class="kg-story-card kg-story-card--wide">
+          <img src="/media/cats/675d28c04794e3c683f4419536c4c15f_XL.jpg" alt="Серый кот с желтыми глазами">
+          <div>
+            <span>01</span>
+            <h2>Подбор по характеру</h2>
+            <p>Выбирай теги вроде «спокойный», «игривый» или «ласковый», а сервис покажет самых близких кандидатов.</p>
+          </div>
         </article>
-        <article>
-          <span>02</span>
-          <h2>Рекомендации</h2>
-          <p>Сервис считает score и возвращает объяснения, почему кот попал в выдачу.</p>
+        <article class="kg-story-card">
+          <img src="/media/cats/675d28c04794e3c683f4419536c4c15f_XL.jpg" alt="Портрет кота">
+          <div>
+            <span>02</span>
+            <h2>Понятный score</h2>
+            <p>Каждая карточка показывает оценку совпадения и причины рекомендации.</p>
+          </div>
         </article>
-        <article>
-          <span>03</span>
-          <h2>Фидбек</h2>
-          <p>Реакции «нравится», «не нравится» и «скрыть» сохраняются и меняют поведение следующей рекомендации.</p>
+        <article class="kg-story-card">
+          <img src="/media/cats/675d28c04794e3c683f4419536c4c15f_XL.jpg" alt="Кот для рекомендаций">
+          <div>
+            <span>03</span>
+            <h2>Реакции</h2>
+            <p>Отмечай понравившихся, скрывай неподходящих, и выдача постепенно становится точнее.</p>
+          </div>
         </article>
       </section>
-    </main>
-  </body>
-</html>
+      </div>
+    </div>
+{% endblock %}

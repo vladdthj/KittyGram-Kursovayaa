@@ -1,0 +1,21 @@
+{% extends "base/site.html" %}
+
+{% block title %}Анкета кота · Kittygram{% endblock %}
+
+{% block content %}
+<section class="kg-form-page">
+  <div class="kg-page-head">
+    <p class="kg-kicker">Анкета</p>
+    <h1>{% if object %}Редактировать кота{% else %}Добавить кота{% endif %}</h1>
+  </div>
+  <form class="kg-form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="kg-actions">
+      <button class="kg-button kg-button--primary" type="submit">Сохранить</button>
+      <a class="kg-button" href="{% url 'my-cats' %}">Отмена</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
+

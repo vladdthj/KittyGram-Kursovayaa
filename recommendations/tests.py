@@ -105,3 +105,38 @@ class RecommendationAPITests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["count"], 0)
+
+    def test_recommendation_stats_returns_feedback_counts(self):
+        log = RecommendationLog.objects.create(
+            user=self.user,
+            cat=self.cat,
+            score="0.700",
+            reasons=["test"],
+            request_hash="stats",
+        )
+        RecommendationFeedback.objects.create(user=self.user, log=log, feedback_type=RecommendationFeedback.LIKE)
+
+        response = self.client.get("/api/recommendations/stats/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["total"], 1)
+        self.assertEqual(response.data["liked"], 1)
+
+    def test_recommendation_page_is_available_for_user(self):
+        self.client.login(username="alice", password="pass")
+
+        response = self.client.get("/recommendations/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_recommendation_page_supports_user_filters(self):
+        UserPreference.objects.create(user=self.user, is_active=True)
+        self.client.login(username="alice", password="pass")
+
+        response = self.client.get(
+            "/recommendations/",
+            {"limit": "4", "min_score": "0.3", "tags": [self.calm.slug], "exclude_viewed": "true"},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertContains(response, "Быстрый фильтр")

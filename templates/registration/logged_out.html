@@ -1,0 +1,12 @@
+{% extends "base/site.html" %}
+
+{% block title %}Выход · Kittygram{% endblock %}
+
+{% block content %}
+<section class="kg-page-head">
+  <p class="kg-kicker">Готово</p>
+  <h1>Ты вышел из аккаунта</h1>
+  <a class="kg-button kg-button--primary" href="{% url 'login' %}">Войти снова</a>
+</section>
+{% endblock %}
+

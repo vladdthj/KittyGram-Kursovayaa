@@ -11,3 +11,4 @@ staticfiles/
 .idea/
 .vscode/
 coverage/
+course_report_assets/

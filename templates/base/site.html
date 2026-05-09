@@ -1,0 +1,55 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Kittygram{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/kittygram-theme.css' %}">
+  </head>
+  <body class="kg-app">
+    <header class="kg-topbar">
+      <a class="kg-logo" href="{% url 'home' %}" aria-label="Kittygram">K</a>
+      <nav class="kg-nav" aria-label="Главное меню">
+        {% if user.is_authenticated and user.is_staff %}
+          <a href="{% url 'admin-workspace' %}">Управление</a>
+          <a href="{% url 'admin:index' %}">Полная админка</a>
+          <a href="{% url 'swagger-ui' %}">API</a>
+          <a href="{% url 'cat-list' %}">Витрина</a>
+        {% else %}
+          <a href="{% url 'cat-list' %}">Коты</a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}">Кабинет</a>
+            <a href="{% url 'recommendations-page' %}">Рекомендации</a>
+            <a href="{% url 'preferences' %}">Предпочтения</a>
+            <a href="{% url 'my-cats' %}">Мои коты</a>
+          {% endif %}
+          <a href="{% url 'swagger-ui' %}">API</a>
+        {% endif %}
+      </nav>
+      <div class="kg-userbar">
+        {% if user.is_authenticated %}
+          <span>{{ user.username }}</span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="kg-link-button" type="submit">Выйти</button>
+          </form>
+        {% else %}
+          <a class="kg-button" href="{% url 'signup' %}">Регистрация</a>
+          <a class="kg-button kg-button--primary" href="{% url 'login' %}">Войти</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="kg-page">
+      {% if messages %}
+        <div class="kg-messages">
+          {% for message in messages %}
+            <p class="kg-message">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

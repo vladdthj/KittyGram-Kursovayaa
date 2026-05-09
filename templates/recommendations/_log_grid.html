@@ -1,0 +1,33 @@
+{% if logs %}
+  <div class="kg-cat-grid">
+    {% for log in logs %}
+      <article class="kg-cat-card kg-rec-card">
+        {% if log.cat.image %}
+          <img src="{{ log.cat.image.url }}" alt="{{ log.cat.name }}">
+        {% else %}
+          <div class="kg-cat-card__placeholder">K</div>
+        {% endif %}
+        <div class="kg-cat-card__body">
+          <div class="kg-score kg-score--small">{{ log.score }}</div>
+          <h2>{{ log.cat.name }}</h2>
+          <p>{{ log.cat.breed|default:"Порода не указана" }} · {{ log.cat.age_months }} мес.</p>
+          <ul class="kg-reasons">
+            {% for reason in log.reasons %}
+              <li>{{ reason }}</li>
+            {% endfor %}
+          </ul>
+          <form class="kg-row-actions" method="post" action="{% url 'recommendation-feedback-page' log.pk 'like' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button type="submit">Нравится</button>
+            <button formaction="{% url 'recommendation-feedback-page' log.pk 'dislike' %}" type="submit">Не мое</button>
+            <button formaction="{% url 'recommendation-feedback-page' log.pk 'hide' %}" type="submit">Скрыть</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="kg-empty">{{ empty_text|default:"Рекомендаций пока нет." }}</p>
+{% endif %}
+

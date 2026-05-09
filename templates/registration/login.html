@@ -1,0 +1,20 @@
+{% extends "base/site.html" %}
+
+{% block title %}Вход · Kittygram{% endblock %}
+
+{% block content %}
+<section class="kg-form-page">
+  <div class="kg-page-head">
+    <p class="kg-kicker">Вход</p>
+    <h1>Войти в Kittygram</h1>
+  </div>
+  <form class="kg-form" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="kg-actions">
+      <button class="kg-button kg-button--primary" type="submit">Войти</button>
+      <a class="kg-button" href="{% url 'signup' %}">Создать аккаунт</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

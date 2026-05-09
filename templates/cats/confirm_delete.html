@@ -1,0 +1,19 @@
+{% extends "base/site.html" %}
+
+{% block title %}Удалить кота · Kittygram{% endblock %}
+
+{% block content %}
+<section class="kg-form-page">
+  <div class="kg-page-head">
+    <p class="kg-kicker">Удаление</p>
+    <h1>Удалить {{ object.name }}?</h1>
+    <p>Карточка пропадет из витрины и рекомендаций.</p>
+  </div>
+  <form class="kg-actions" method="post">
+    {% csrf_token %}
+    <button class="kg-button kg-button--danger" type="submit">Удалить</button>
+    <a class="kg-button" href="{% url 'my-cats' %}">Оставить</a>
+  </form>
+</section>
+{% endblock %}
+

@@ -1,0 +1,31 @@
+{% extends "base/site.html" %}
+
+{% block title %}Коты · Kittygram{% endblock %}
+
+{% block content %}
+<section class="kg-page-head">
+  <p class="kg-kicker">Витрина</p>
+  <h1>Коты Kittygram</h1>
+  <p>Фильтруй по имени, породе, полу и характеру.</p>
+</section>
+
+<form class="kg-filter" method="get">
+  <input type="search" name="q" value="{{ query }}" placeholder="Имя или порода">
+  <select name="tag">
+    <option value="">Любой тег</option>
+    {% for tag in tags %}
+      <option value="{{ tag.slug }}" {% if selected_tag == tag.slug %}selected{% endif %}>{{ tag.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="sex">
+    <option value="">Любой пол</option>
+    {% for value, label in sex_choices %}
+      <option value="{{ value }}" {% if selected_sex == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="kg-button kg-button--primary" type="submit">Найти</button>
+</form>
+
+{% include "cats/_cat_grid.html" with cats=cats empty_text="Котов по таким фильтрам не нашлось." %}
+{% endblock %}
+

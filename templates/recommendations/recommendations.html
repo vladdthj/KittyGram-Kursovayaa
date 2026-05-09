@@ -1,0 +1,82 @@
+{% extends "base/site.html" %}
+
+{% block title %}Рекомендации · Kittygram{% endblock %}
+
+{% block content %}
+<section class="kg-page-head kg-page-head--actions">
+  <div>
+    <p class="kg-kicker">Пользовательская зона</p>
+    <h1>Персональные рекомендации</h1>
+    <p>{% if preference.is_active %}Выдача собрана по твоим предпочтениям, выбранным тегам и прошлым реакциям.{% else %}Профиль предпочтений выключен. Включи его, чтобы получать подборку.{% endif %}</p>
+  </div>
+  <div class="kg-actions kg-actions--compact">
+    <a class="kg-button" href="{% url 'preferences' %}">Настроить</a>
+    <a class="kg-button" href="{% url 'recommendations-history-page' %}">История</a>
+  </div>
+</section>
+
+<section class="kg-stat-grid kg-stat-grid--user">
+  <article><span>{{ logs|length }}</span><p>в подборке</p></article>
+  <article><span>{{ history_count }}</span><p>в истории</p></article>
+  <article><span>{{ liked_count }}</span><p>понравилось</p></article>
+  <article><span>{{ hidden_count }}</span><p>скрыто</p></article>
+</section>
+
+<section class="kg-recommendation-panel">
+  <article class="kg-card">
+    <h2>Твои настройки</h2>
+    <p>Возраст: {{ preference.min_age_months|default:"любой" }} - {{ preference.max_age_months|default:"любой" }} мес.</p>
+    <p>Пол: {{ preference.get_sex_display|default:"любой" }}</p>
+    <p>Порода: {{ preference.breed|default:"любая" }}</p>
+    <div class="kg-tags">
+      {% for tag in preference.preferred_tags.all %}
+        <span>{{ tag.name }}</span>
+      {% empty %}
+        <span>теги не выбраны</span>
+      {% endfor %}
+    </div>
+  </article>
+
+  <form class="kg-form kg-rec-filter" method="get">
+    <h2>Быстрый фильтр</h2>
+    <p>
+      <label for="limit">Сколько показать</label>
+      <select id="limit" name="limit">
+        <option value="4" {% if current_limit == "4" %}selected{% endif %}>4</option>
+        <option value="8" {% if current_limit == "8" %}selected{% endif %}>8</option>
+        <option value="12" {% if current_limit == "12" %}selected{% endif %}>12</option>
+      </select>
+    </p>
+    <p>
+      <label for="min_score">Минимальное совпадение</label>
+      <select id="min_score" name="min_score">
+        <option value="0" {% if current_min_score == "0" %}selected{% endif %}>любое</option>
+        <option value="0.3" {% if current_min_score == "0.3" %}selected{% endif %}>от 0.300</option>
+        <option value="0.5" {% if current_min_score == "0.5" %}selected{% endif %}>от 0.500</option>
+        <option value="0.7" {% if current_min_score == "0.7" %}selected{% endif %}>от 0.700</option>
+      </select>
+    </p>
+    <fieldset class="kg-fieldset">
+      <legend>Теги на сейчас</legend>
+      {% for tag in all_tags %}
+        <label>
+          <input type="checkbox" name="tags" value="{{ tag.slug }}" {% if tag.slug in selected_tags %}checked{% endif %}>
+          {{ tag.name }}
+        </label>
+      {% empty %}
+        <p>Теги пока не добавлены.</p>
+      {% endfor %}
+    </fieldset>
+    <label class="kg-checkline">
+      <input type="checkbox" name="exclude_viewed" value="true" {% if exclude_viewed %}checked{% endif %}>
+      не показывать уже просмотренных
+    </label>
+    <div class="kg-actions kg-actions--compact">
+      <button class="kg-button kg-button--primary" type="submit">Обновить подборку</button>
+      <a class="kg-button" href="{% url 'recommendations-page' %}">Сбросить</a>
+    </div>
+  </form>
+</section>
+
+{% include "recommendations/_log_grid.html" with logs=logs empty_text="Пока нечего рекомендовать. Добавь предпочтения или котов." %}
+{% endblock %}

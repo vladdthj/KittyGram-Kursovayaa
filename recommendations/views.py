@@ -1,11 +1,21 @@
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Count
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse_lazy
+from django.views import View
+from django.views.generic import ListView, TemplateView, UpdateView
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, mixins, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
+from cats.models import Tag
+
 from .filters import RecommendationHistoryFilter
-from .models import RecommendationLog, UserPreference
+from .forms import UserPreferenceForm
+from .models import RecommendationFeedback, RecommendationLog, UserPreference
 from .permissions import IsRecommendationOwner
 from .serializers import RecommendationFeedbackSerializer, RecommendationLogSerializer, UserPreferenceSerializer
 from .services import RecommendationService
@@ -55,6 +65,8 @@ class RecommendationViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, vi
             return "Фидбек по рекомендации"
         if action == "clear_history":
             return "Очистка истории рекомендаций"
+        if action == "stats":
+            return "Статистика рекомендаций"
         return "Рекомендации"
 
     def get_queryset(self):
@@ -102,6 +114,24 @@ class RecommendationViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, vi
         self.get_queryset().delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+    @action(detail=False, methods=("get",), url_path="stats")
+    def stats(self, request):
+        queryset = self.get_queryset()
+        feedback = RecommendationFeedback.objects.filter(user=request.user)
+        return Response(
+            {
+                "total": queryset.count(),
+                "liked": feedback.filter(feedback_type=RecommendationFeedback.LIKE).count(),
+                "disliked": feedback.filter(feedback_type=RecommendationFeedback.DISLIKE).count(),
+                "hidden": feedback.filter(feedback_type=RecommendationFeedback.HIDE).count(),
+                "top_cats": list(
+                    queryset.values("cat__id", "cat__name")
+                    .annotate(total=Count("id"))
+                    .order_by("-total", "cat__name")[:5]
+                ),
+            }
+        )
+
 
 class RecommendationHistoryDetailView(generics.GenericAPIView):
     name = "Запись истории рекомендаций"
@@ -122,3 +152,82 @@ class RecommendationHistoryDetailView(generics.GenericAPIView):
             return Response({"detail": "Запись истории не найдена."}, status=status.HTTP_404_NOT_FOUND)
         serializer = RecommendationLogSerializer(log, context={"request": request})
         return Response(serializer.data)
+
+
+class PreferencePage(LoginRequiredMixin, UpdateView):
+    form_class = UserPreferenceForm
+    template_name = "recommendations/preferences.html"
+    success_url = reverse_lazy("preferences")
+
+    def get_object(self, queryset=None):
+        preference, _ = UserPreference.objects.get_or_create(user=self.request.user)
+        return preference
+
+    def form_valid(self, form):
+        messages.success(self.request, "Предпочтения сохранены.")
+        return super().form_valid(form)
+
+
+class RecommendationsPage(LoginRequiredMixin, TemplateView):
+    template_name = "recommendations/recommendations.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        preference, _ = UserPreference.objects.get_or_create(user=self.request.user)
+        selected_tags = self.request.GET.getlist("tags")
+        params = {
+            "limit": self.request.GET.get("limit", "8"),
+            "min_score": self.request.GET.get("min_score", "0"),
+            "exclude_viewed": self.request.GET.get("exclude_viewed", "false"),
+            "tags": ",".join(selected_tags),
+        }
+        context["preference"] = preference
+        context["all_tags"] = Tag.objects.all()
+        context["selected_tags"] = selected_tags
+        context["current_limit"] = params["limit"]
+        context["current_min_score"] = params["min_score"]
+        context["exclude_viewed"] = params["exclude_viewed"] in ("1", "true", "on", "yes")
+        context["liked_count"] = RecommendationFeedback.objects.filter(
+            user=self.request.user,
+            feedback_type=RecommendationFeedback.LIKE,
+        ).count()
+        context["hidden_count"] = RecommendationFeedback.objects.filter(
+            user=self.request.user,
+            feedback_type=RecommendationFeedback.HIDE,
+        ).count()
+        context["history_count"] = RecommendationLog.objects.filter(user=self.request.user).count()
+        if preference.is_active:
+            service = RecommendationService(self.request.user, preference)
+            context["logs"] = service.recommend(params)
+        else:
+            context["logs"] = []
+        return context
+
+
+class RecommendationHistoryPage(LoginRequiredMixin, ListView):
+    template_name = "recommendations/history.html"
+    context_object_name = "logs"
+    paginate_by = 12
+
+    def get_queryset(self):
+        return (
+            RecommendationLog.objects.filter(user=self.request.user)
+            .select_related("cat")
+            .prefetch_related("cat__tags")
+            .order_by("-created_at")
+        )
+
+
+class RecommendationFeedbackPage(LoginRequiredMixin, View):
+    def post(self, request, pk, feedback_type):
+        allowed = {choice[0] for choice in RecommendationFeedback.FEEDBACK_CHOICES}
+        log = get_object_or_404(RecommendationLog, pk=pk, user=request.user)
+        if feedback_type not in allowed:
+            messages.error(request, "Неизвестная реакция.")
+            return redirect("recommendations-page")
+        RecommendationFeedback.objects.update_or_create(
+            log=log,
+            defaults={"user": request.user, "feedback_type": feedback_type},
+        )
+        messages.success(request, "Реакция сохранена.")
+        return redirect(request.POST.get("next") or "recommendations-page")
